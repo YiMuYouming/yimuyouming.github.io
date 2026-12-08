@@ -14,6 +14,7 @@
 - Vault ReviewNote 是每日复盘和市场手记的 SSOT；Portal 不直接从 Market Watch 过程笔记发布，不在 HTML 发明结论或改写事实。
 - 显式 `daily_bundle_ref` 的阅读稿通过 shared review reader 校验包内机器输入，公开正文仍取当前阅读稿。无效包不得回退正文猜事实；机器包、封存原件和精确账户信息不进入公开文件。
 - 生成入口是 `tools/build_daily_page.py`（每日公开页，读封存原件）与 `tools/build_home.py`（首页整页渲染）；`tools/convert_review.py`、`tools/convert_daily_note.py` 已在 W8 S7b 连同逐词脱敏路径删除。先修源或生成器，再重新生成，不手工维护第二套转换结果。
+- 本人明确授权缺项先发布时，可用 `sync_portal.py --allow-incomplete-review` 读取目标日 sealed 市场节点并标明“补记 · 复盘未封存”；详见 sync-runbook。此公开阅读分支不生成交易封存、计划或权限，默认封存发布链不变。
 - 公开页必须脱敏 ticket、股数、成本、精确买卖指令和未公开持仓细节；数据 freshness 与日期必须可核对。
 - 数据同步默认从 Hermes 读取；本地开发数据仅用于明确调试，不用旧数据冒充今日云端事实。
 - 既有完整提交/推送授权沿用，不重复确认；没有授权先完成可审阅结果再询问。明确暂存本次文件，不混入其他改动。
