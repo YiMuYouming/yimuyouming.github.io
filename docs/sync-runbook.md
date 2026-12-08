@@ -4,6 +4,8 @@
 
 ## 同步流程
 
+本人明确授权“缺项先留空也发布”时，使用 `python3 tools/sync_portal.py --date YYYY-MM-DD --allow-incomplete-review`。此显式选项只读取目标日的 `node_snapshot.v2` sealed close，逐字段核数据日期和状态，缺项显示破折号；公开页注明“补记 · 复盘未封存”。它不创建 daily bundle、finalization 或交易计划，不用于恢复缺失账户，也不绕过隐私检查。默认发布仍要求完整复盘封存来源。
+
 > 数据模块默认以 Hermes 云端 bridge 为 SSOT，通过 SSH 读取 `agentuser@43.132.146.234:127.0.0.1:8088`。
 > 本地 `live-dashboard` / `bridge.py` 不需要启动；只有明确调试本地改动时才使用 `--source local`。
 

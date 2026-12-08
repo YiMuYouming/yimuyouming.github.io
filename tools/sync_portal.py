@@ -235,6 +235,28 @@ def review_index_json(day: str, out_path: Path) -> list[str]:
     return []
 
 
+def load_partial_review_index_fields(day: str) -> dict:
+    """Explicit public recovery from a sealed market node; never a trade seal."""
+    path = MARKET_WATCH_ROOT / 'artifacts' / 'node-snapshots' / day[:4] / day / 'close.json'
+    raw = path.read_bytes()
+    node = json.loads(raw)
+    if (node.get('schema') != 'node_snapshot.v2' or node.get('date') != day
+            or node.get('slot') != 'close' or node.get('stage') != 'sealed'):
+        raise ValueError('partial_review_requires_target_day_sealed_close')
+    fields = node.get('fields')
+    if not isinstance(fields, dict):
+        raise ValueError('partial_review_fields_missing')
+    result = {'date': day, 'publication_status': 'partial_review',
+              'source_sha256': hashlib.sha256(raw).hexdigest()}
+    for public, key in [('情绪值', 'emotion'), ('上证涨幅', 'sh_index_pct'),
+                        ('涨停家数', 'limit_up_count'), ('最高板', 'board_height')]:
+        field = fields.get(key) or {}
+        valid = (isinstance(field, dict) and field.get('status') == 'ok'
+                 and str(field.get('data_as_of') or '')[:10] == day)
+        result[public] = field.get('value') if valid else None
+    return result
+
+
 def display(path: Path) -> str:
     """日志里优先用仓库内相对路径，落在仓库外时退回绝对路径。"""
     try:
@@ -288,6 +310,8 @@ def main(argv: list[str] | None = None) -> int:
         description="Portal 同步：首页数据 → 每日公开页 → 整页首页"
     )
     parser.add_argument("--date", help="目标交易日 YYYY-MM-DD，默认今天")
+    parser.add_argument('--allow-incomplete-review', action='store_true',
+                        help='经本人授权发布带缺项补记；只读目标日sealed市场节点，不封存交易复盘')
     parser.add_argument(
         "--dry-run", action="store_true", help="三步都只预演，不落盘"
     )
@@ -360,10 +384,11 @@ def main(argv: list[str] | None = None) -> int:
     index_json = PORTAL / "out" / f"review-index-{target_day}.json"
     # 进程内调函数而非 shell 调 CLI：旧的 `--print-review-index` 已被删。
     try:
-        fetch_index = json.dumps(
-            load_review_index_fields(target_day), ensure_ascii=False, indent=2
-        )
-        print("②a 取封存市场指标（review_index_fields）[ok]")
+        loader = (load_partial_review_index_fields if args.allow_incomplete_review
+                  else load_review_index_fields)
+        fetch_index = json.dumps(loader(target_day), ensure_ascii=False, indent=2)
+        print('②a 取封存市场指标 [ok]' +
+              ('（带缺项补记，交易复盘未封存）' if args.allow_incomplete_review else ''))
     except Exception as exc:
         print(f"FAIL ②a 取封存市场指标（review_index_fields）：{exc}", flush=True)
         return 2

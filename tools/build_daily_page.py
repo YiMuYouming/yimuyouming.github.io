@@ -60,7 +60,8 @@ footer{{margin-top:36px;border-top:1px solid #e5e7eb;padding-top:14px;color:#6b7
 <body><div class="wrap">
 <a class="back" href="../index.html">← 回首页</a>
 <h1>{day}</h1>
-<div class="stamp">每日公开页 · 指标来自封存复盘原件（数据日 {data_date}） · 版本 {version}{sample_badge}</div>
+<div class="stamp">每日公开页 · {source_label}（数据日 {data_date}） · 版本 {version}{sample_badge}</div>
+{publication_notice}
 <div class="facts">{facts}</div>
 <div class="note">口径与复盘笔记一致；个股与交易明细不公开。</div>
 {article}
@@ -182,6 +183,12 @@ def build_daily_page(
     return PAGE.format(
         day=day,
         data_date=data_date,
+        source_label=('指标来自封存市场节点'
+                      if index.get('publication_status') == 'partial_review'
+                      else '指标来自封存复盘原件'),
+        publication_notice=('<p class="note" data-review-status="partial">补记 · 复盘未封存。'
+                            '部分复盘资料缺失，缺值留空；本页不发布交易计划。</p>'
+                            if index.get('publication_status') == 'partial_review' else ''),
         version=version or "dev",
         sample_badge=(
             '<span class="badge-sample" data-sample="1">示例（预演数据，未发布）</span>'
