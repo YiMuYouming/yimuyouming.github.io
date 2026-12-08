@@ -13,7 +13,9 @@ class PartialReviewPublishTests(unittest.TestCase):
         from test_sync_portal import _run_main, _StubRun
 
         stub = _StubRun()
-        with patch.object(sync_portal, 'load_partial_review_index_fields',
+        with tempfile.TemporaryDirectory() as td, \
+             patch.object(sync_portal, 'PORTAL', Path(td)), \
+             patch.object(sync_portal, 'load_partial_review_index_fields',
                           return_value={'date': '2026-12-07',
                                         'publication_status': 'partial_review'}) as load:
             code, output = _run_main(
